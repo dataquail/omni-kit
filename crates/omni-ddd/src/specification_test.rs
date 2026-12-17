@@ -140,7 +140,10 @@ fn every_scalar_type_compares_in_memory_and_records_its_scalar() {
 }
 
 #[test]
-#[expect(clippy::clone_on_copy, reason = "the hand-written Clone is the subject")]
+#[expect(
+    clippy::clone_on_copy,
+    reason = "the hand-written Clone is the subject"
+)]
 fn a_field_reads_its_value_and_keeps_its_name_when_copied() {
     let copied = ID;
     let cloned = Clone::clone(&copied);

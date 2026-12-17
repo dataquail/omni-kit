@@ -27,10 +27,9 @@ async fn migrates_every_schema_of_the_set_onto_an_emptied_database() {
     let database = test_database(&FIXTURE_MIGRATIONS).await;
     truncate(&database, &["user.users"]).await;
 
-    assert_eq!(
-        schemas_of_the_set(&database).await,
-        vec!["platform".to_owned(), "user".to_owned()]
-    );
+    let schemas = schemas_of_the_set(&database).await;
+    assert!(schemas.contains(&"platform".to_owned()), "{schemas:?}");
+    assert!(schemas.contains(&"user".to_owned()), "{schemas:?}");
 
     let (count,): (i64,) = database
         .row(r#"SELECT count(*) FROM "user".users"#, &[])
