@@ -1,0 +1,3 @@
+[alias]
+c = "check --workspace --all-targets --all-features"
+t = "nextest run --workspace --all-features"

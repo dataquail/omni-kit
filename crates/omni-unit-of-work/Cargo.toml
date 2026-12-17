@@ -1,0 +1,34 @@
+[package]
+name = "omni-unit-of-work"
+description = "A re-entrant unit of work over a host's transaction driver, with immediate and durable after-commit event delivery."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# After-commit reactions as envelopes through a DurableTransport, delivered once behind a DeliveryLedger.
+durable = []
+testing = ["omni-cqrs/testing"]
+
+[dependencies]
+omni-unit-of-work-core.workspace = true
+async-trait.workspace = true
+omni-cqrs.workspace = true
+futures.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+omni-cqrs = { workspace = true, features = ["testing"] }
+pretty_assertions.workspace = true
+serde_json.workspace = true

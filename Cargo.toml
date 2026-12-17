@@ -1,0 +1,77 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+authors = ["dataquail"]
+repository = "https://github.com/dataquail/omni-kit"
+# Consumed by git tag (ADR-0001); never published to a registry.
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_extern_crates = "warn"
+unused_import_braces = "warn"
+unused_lifetimes = "warn"
+unused_macro_rules = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+# A Cloudflare Worker aborts on panic: no slice index, string slice or `unreachable!` either.
+indexing_slicing = "deny"
+string_slice = "deny"
+unreachable = "deny"
+panic_in_result_fn = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+
+[workspace.dependencies]
+omni-cqrs-core = { path = "crates/omni-cqrs-core", version = "=0.1.0" }
+omni-cqrs = { path = "crates/omni-cqrs", version = "=0.1.0" }
+omni-unit-of-work-core = { path = "crates/omni-unit-of-work-core", version = "=0.1.0" }
+omni-unit-of-work = { path = "crates/omni-unit-of-work", version = "=0.1.0" }
+omni-ddd = { path = "crates/omni-ddd", version = "=0.1.0" }
+omni-postgres = { path = "crates/omni-postgres", version = "=0.1.0" }
+omni-runtime = { path = "crates/omni-runtime", version = "=0.1.0" }
+
+axum = { version = "0.8.9", default-features = false, features = ["json"] }
+tower = "0.5.3"
+tokio = { version = "1.54.1", default-features = false, features = ["sync", "macros", "rt", "time"] }
+futures = "0.3.34"
+
+tokio-postgres = { version = "0.7.18", default-features = false, features = ["with-uuid-1", "with-time-0_3", "with-serde_json-1"] }
+deadpool = { version = "0.13.1", default-features = false, features = ["managed"] }
+tokio-postgres-rustls = "0.14.0"
+rustls = { version = "0.23.47", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1.0.12"
+url = "2.5.9"
+bytes = "1.12.2"
+
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+uuid = { version = "1.29.3", features = ["v4", "v7", "serde"] }
+time = { version = "0.3.55", features = ["serde", "formatting", "parsing", "macros"] }
+async-trait = "0.1.92"
+
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+tracing-opentelemetry = "0.34.0"
+opentelemetry = "0.33.1"
+opentelemetry_sdk = { version = "0.33.1" }
+
+rand = "0.10.4"
+http = "1.6.0"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json"] }
+worker = { version = "0.9.0", features = ["http", "axum", "queue", "tokio-postgres"] }
+
+pretty_assertions = "1.4.1"

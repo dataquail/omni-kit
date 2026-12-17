@@ -1,0 +1,38 @@
+[package]
+name = "omni-cqrs"
+description = "Typed command and query buses, one event bus, dispatch middleware and sagas."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Span attributes reach an OpenTelemetry backend; without it, spans carry only their fields.
+opentelemetry = ["dep:opentelemetry", "dep:tracing-opentelemetry"]
+testing = ["dep:omni-unit-of-work-core"]
+
+[dependencies]
+omni-cqrs-core.workspace = true
+futures.workspace = true
+opentelemetry = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-opentelemetry = { workspace = true, optional = true }
+omni-unit-of-work-core = { workspace = true, optional = true }
+uuid.workspace = true
+
+[dev-dependencies]
+omni-unit-of-work-core.workspace = true
+opentelemetry_sdk = { workspace = true, features = ["testing"] }
+pretty_assertions.workspace = true
+tracing-subscriber.workspace = true

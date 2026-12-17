@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  checks:
+    name: fmt, clippy (native + wasm32), cargo-deny
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: checks
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@0.22.2
+      - run: cargo fmt --all --check
+      - name: clippy, every feature
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: clippy, no features
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      # Without --all-features: `sockets` turns on tokio's networking, which wasm32 lacks.
+      - name: clippy, wasm32
+        run: >-
+          cargo clippy --target wasm32-unknown-unknown
+          -p omni-cqrs-core -p omni-cqrs -p omni-unit-of-work-core -p omni-unit-of-work
+          -p omni-authz -p omni-ddd -p omni-postgres -p omni-runtime -p omni-workers
+          --features omni-cqrs/opentelemetry,omni-unit-of-work/durable,omni-ddd/mailer
+          -- -D warnings
+      - run: cargo deny --log-level error check
+
+  tests:
+    name: nextest + integration, coverage floors
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: omni-kit-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/omni-kit-test
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain
+        run: rustup toolchain install && rustup component add llvm-tools-preview && rustc --version
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: tests
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov@0.9.2,cargo-nextest@0.9.154
+      # One run, unit and integration together; the floors started above omni-template's (91 / 87 / 88)
+      # and only ever rise.
+      - name: nextest under coverage, floors 92 / 88 / 93
+        run: >-
+          cargo llvm-cov nextest --workspace --all-features
+          --ignore-filename-regex '(_test\.rs$|/fixtures\.rs$)'
+          --fail-under-lines 92 --fail-under-regions 88 --fail-under-functions 93
+
+  semver:
+    name: cargo-semver-checks against the previous tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install the pinned toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: semver
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-semver-checks@0.52.0
+      - name: Find the baseline tag
+        id: baseline
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            tag=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_SHA}^" 2>/dev/null || true)
+          else
+            tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "baseline: ${tag:-none}"
+      # Every crate is publish = false (distribution is by git tag), so each is named.
+      - name: cargo semver-checks
+        if: steps.baseline.outputs.tag != ''
+        run: >-
+          cargo semver-checks --baseline-rev ${{ steps.baseline.outputs.tag }} --all-features
+          -p omni-cqrs-core -p omni-cqrs -p omni-unit-of-work-core -p omni-unit-of-work
+          -p omni-authz -p omni-ddd -p omni-postgres -p omni-runtime -p omni-native
+          -p omni-workers -p omni-testing
+      - name: No baseline yet
+        if: steps.baseline.outputs.tag == ''
+        run: echo "No v* tag precedes this commit; the first release is the baseline."

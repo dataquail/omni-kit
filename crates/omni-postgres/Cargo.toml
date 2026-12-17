@@ -1,0 +1,57 @@
+[package]
+name = "omni-postgres"
+description = "Postgres for the omni-kit patterns: client, decoding, error translation, the transaction driver, a migrator and the durable outbox."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# The host picks how connections are opened: `sockets` is tokio's TCP with rustls, for a process;
+# without it the host hands the client a `Connect` of its own (a Worker's socket).
+[features]
+sockets = [
+  "tokio-postgres/runtime",
+  "deadpool/rt_tokio_1",
+  "tokio/full",
+  "dep:rustls",
+  "dep:tokio-postgres-rustls",
+  "dep:webpki-roots",
+]
+# The per-test database: a pool of slot databases cloned from a template migrated once per run.
+testing = ["sockets"]
+
+[dependencies]
+async-trait.workspace = true
+bytes.workspace = true
+deadpool.workspace = true
+futures.workspace = true
+omni-cqrs.workspace = true
+omni-cqrs-core.workspace = true
+omni-ddd.workspace = true
+omni-runtime.workspace = true
+omni-unit-of-work = { workspace = true, features = ["durable"] }
+omni-unit-of-work-core.workspace = true
+rustls = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tokio-postgres.workspace = true
+tokio-postgres-rustls = { workspace = true, optional = true }
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+webpki-roots = { workspace = true, optional = true }
+
+[dev-dependencies]
+omni-cqrs = { workspace = true, features = ["testing"] }
+omni-unit-of-work = { workspace = true, features = ["durable", "testing"] }
+pretty_assertions.workspace = true
+tokio = { workspace = true, features = ["full"] }

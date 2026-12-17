@@ -1,0 +1,28 @@
+[package]
+name = "omni-testing"
+description = "The omni-kit test kit: an in-memory HTTP client over an axum Router, the per-test database, and the fakes of every pattern crate in one place."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+axum.workspace = true
+omni-cqrs = { workspace = true, features = ["testing"] }
+omni-ddd = { workspace = true, features = ["mailer", "testing"] }
+omni-postgres = { workspace = true, features = ["testing"] }
+omni-unit-of-work = { workspace = true, features = ["durable", "testing"] }
+serde.workspace = true
+serde_json.workspace = true
+tower = { workspace = true, features = ["util"] }
+
+[dev-dependencies]
+axum = { workspace = true, features = ["query", "tokio"] }
+pretty_assertions.workspace = true
+tokio = { workspace = true, features = ["full"] }

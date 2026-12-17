@@ -1,0 +1,43 @@
+[package]
+name = "omni-runtime"
+description = "Every host difference behind one facade: background work, the clock, randomness and outbound HTTP, natively on tokio or in a Cloudflare Worker."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait.workspace = true
+futures.workspace = true
+http.workspace = true
+omni-ddd.workspace = true
+rand.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tracing.workspace = true
+
+# A process: reqwest for outbound HTTP, tokio tasks to spawn on.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+reqwest.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+
+# A Worker: workerd's fetch, and the wasm32 sources of time and randomness (features only,
+# unified into the shared crates' own dependencies).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom_04 = { package = "getrandom", version = "0.4", features = ["wasm_js"] }
+http-body-util = "0.1"
+time = { workspace = true, features = ["wasm-bindgen"] }
+uuid = { workspace = true, features = ["js"] }
+worker.workspace = true
+
+[dev-dependencies]
+axum = { workspace = true, features = ["http1", "tokio"] }
+pretty_assertions.workspace = true
+tokio = { workspace = true, features = ["full"] }
+uuid.workspace = true
